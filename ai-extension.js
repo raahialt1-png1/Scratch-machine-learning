@@ -1,35 +1,35 @@
-class ScratchAI {
+class ScratchGroqAI {
     constructor() {
-        // This stores the API key temporarily in memory while the project runs
+        // This stores the Groq API key temporarily in memory
         this.apiKey = '';
     }
 
     getInfo() {
         return {
-            id: 'scratchai',
-            name: 'AI & Machine Learning',
-            color1: '#5C2D91', // Tech Purple
-            color2: '#4B2375',
+            id: 'scratchgroq',
+            name: 'Groq AI Speed',
+            color1: '#f5511d', // Groq Orange-Red Theme
+            color2: '#d44113',
             blocks: [
                 {
                     opcode: 'setKey',
                     blockType: Scratch.BlockType.COMMAND,
-                    text: 'set AI API Key to [KEY]',
+                    text: 'set Groq API Key to [KEY]',
                     arguments: {
                         KEY: {
                             type: Scratch.ArgumentType.STRING,
-                            defaultValue: 'paste-key-here'
+                            defaultValue: 'paste-gsk-key-here'
                         }
                     }
                 },
                 {
-                    opcode: 'askAI',
+                    opcode: 'askGroq',
                     blockType: Scratch.BlockType.REPORTER,
-                    text: 'ask AI [PROMPT]',
+                    text: 'ask Groq AI [PROMPT]',
                     arguments: {
                         PROMPT: {
                             type: Scratch.ArgumentType.STRING,
-                            defaultValue: 'Tell me a funny joke about a cat.'
+                            defaultValue: 'Give me a fast, 1-sentence space fact.'
                         }
                     }
                 }
@@ -37,27 +37,27 @@ class ScratchAI {
         };
     }
 
-    // Stores the user's API Key
+    // Stores the user's Groq API Key
     setKey(args) {
         this.apiKey = args.KEY;
     }
 
-    // Sends the prompt to the AI and waits for the reply
-    async askAI(args) {
-        if (!this.apiKey || this.apiKey === 'paste-key-here') {
-            return 'Error: Please set a valid API key first!';
+    // Sends the prompt to Groq and fetches the reply
+    async askGroq(args) {
+        if (!this.apiKey || this.apiKey === 'paste-gsk-key-here') {
+            return 'Error: Please set a valid Groq API key first!';
         }
 
         try {
-            // Standard fetch call to an AI endpoint
-            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+            // Groq's OpenAI-compatible cloud endpoint
+            const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${this.apiKey}`
                 },
                 body: JSON.stringify({
-                    model: 'gpt-4o-mini', // Lightweight, fast model
+                    model: 'llama-3.1-8b-instant', // Blazing fast model
                     messages: [{ role: 'user', content: args.PROMPT }],
                     temperature: 0.7
                 })
@@ -65,17 +65,17 @@ class ScratchAI {
 
             const data = await response.json();
             
-            // Extract the text reply from the AI's data structure
+            // Extract the text reply from Groq's data structure
             if (data.choices && data.choices[0]) {
                 return data.choices[0].message.content;
             } else {
-                return 'Error: AI returned an empty response.';
+                return 'Error: Groq returned an empty response.';
             }
         } catch (error) {
-            return `Error connecting to AI: ${error.message}`;
+            return `Error connecting to Groq: ${error.message}`;
         }
     }
 }
 
-// Register the custom AI extension
-Scratch.extensions.register(new ScratchAI());
+// Register the custom Groq AI extension
+Scratch.extensions.register(new ScratchGroqAI());
